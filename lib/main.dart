@@ -342,6 +342,7 @@ class _TableScreenState extends State<TableScreen> {
           ? '${selected.length} of 3 chosen. 2s, 10s and high cards are safest.'
           : match.message,
       live: live,
+      messageLabel: choosing ? 'TIP' : 'LAST MOVE',
       wide: wide,
     );
 

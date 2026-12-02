@@ -683,7 +683,11 @@ class StatusBox extends StatelessWidget {
     required this.message,
     required this.live,
     this.wide = true,
+    this.messageLabel = 'LAST MOVE',
   });
+
+  /// Caption above [message], e.g. 'LAST MOVE' in play or 'TIP' during setup.
+  final String messageLabel;
 
   final String title;
   final String hint;
@@ -736,7 +740,7 @@ class StatusBox extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            'LAST MOVE',
+            messageLabel,
             style: captionStyle.copyWith(
               color: gold,
               fontSize: 9.5,

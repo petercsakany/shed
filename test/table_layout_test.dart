@@ -97,6 +97,8 @@ void main() {
       expect(ai.hand, hasLength(3));
     }
     expect(find.text('PICK 3 MORE'), findsOneWidget);
+    expect(find.text('TIP'), findsOneWidget);
+    expect(find.text('LAST MOVE'), findsNothing);
 
     final picks = human.hand.take(4).toList();
     for (final card in picks) {
@@ -112,6 +114,7 @@ void main() {
     expect(human.open.toSet(), chosen.toSet());
     expect(human.hand, hasLength(3));
     expect(find.text('PLAY CARDS'), findsOneWidget);
+    expect(find.text('LAST MOVE'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
