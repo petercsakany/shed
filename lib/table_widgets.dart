@@ -583,19 +583,18 @@ class OpponentSeat extends StatelessWidget {
                       color: active ? mint : Colors.white,
                     ),
                   ),
-                  Text(
-                    player.out
-                        ? 'Finished'
-                        : active
-                        ? 'Thinking…'
-                        : '$count card${count == 1 ? '' : 's'} in hand',
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
-                      height: 1.25,
-                      color: active ? mint : const Color(0xffe4cf9f),
-                    ),
-                  ),
+                  const SizedBox(height: 3),
+                  if (player.out)
+                    Text(
+                      'Finished',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: HandCount.colorFor(0),
+                      ),
+                    )
+                  else
+                    HandCount(count: count),
                 ],
               ),
             ],
@@ -869,4 +868,119 @@ class PlayerBadge extends StatelessWidget {
       ),
     ],
   );
+}
+
+/// Hand size shown as a small card pictogram plus a number. The colour warns
+/// how close the player is to going out, and it pops when the count changes.
+class HandCount extends StatefulWidget {
+  const HandCount({super.key, required this.count});
+  final int count;
+
+  static const normal = gold;
+  static const amber = Color(0xfff0a63c);
+  static const red = Color(0xffef5f5f);
+  static const empty = Color(0xff7d8b88);
+
+  static Color colorFor(int count) => switch (count) {
+    0 => empty,
+    1 => red,
+    2 => amber,
+    _ => normal,
+  };
+
+  @override
+  State<HandCount> createState() => _HandCountState();
+}
+
+class _HandCountState extends State<HandCount>
+    with SingleTickerProviderStateMixin {
+  late final pop = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 380),
+  );
+
+  @override
+  void didUpdateWidget(HandCount old) {
+    super.didUpdateWidget(old);
+    if (old.count != widget.count) pop.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    pop.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = HandCount.colorFor(widget.count);
+    return Semantics(
+      label: '${widget.count} card${widget.count == 1 ? '' : 's'} in hand',
+      excludeSemantics: true,
+      child: AnimatedBuilder(
+        animation: pop,
+        // A quick swell and settle: 1 → 1.25 → 1.
+        builder: (context, child) => Transform.scale(
+          scale: 1 + .25 * math.sin(math.pi * pop.value),
+          alignment: Alignment.centerLeft,
+          child: child,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              width: 13,
+              height: 17,
+              child: Stack(
+                children: [
+                  // Card back peeking out below, as on the table.
+                  Positioned(
+                    top: 2,
+                    child: Container(
+                      width: 12,
+                      height: 15,
+                      decoration: BoxDecoration(
+                        color: const Color(0xff0c1719),
+                        borderRadius: BorderRadius.circular(2),
+                        border: Border.all(
+                          color: const Color(0xff9b9e8f),
+                          width: .8,
+                        ),
+                      ),
+                    ),
+                  ),
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 250),
+                    width: 12,
+                    height: 15,
+                    decoration: BoxDecoration(
+                      color: widget.count == 0
+                          ? const Color(0xff2a3436)
+                          : color,
+                      borderRadius: BorderRadius.circular(2),
+                      border: Border.all(
+                        color: Colors.black.withValues(alpha: .35),
+                        width: .8,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 6),
+            AnimatedDefaultTextStyle(
+              duration: const Duration(milliseconds: 250),
+              style: TextStyle(
+                color: color,
+                fontSize: 14,
+                fontWeight: FontWeight.w800,
+                height: 1.1,
+              ),
+              child: Text('${widget.count}'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
