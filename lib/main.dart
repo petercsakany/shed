@@ -352,11 +352,12 @@ class _TableScreenState extends State<TableScreen> {
       children: [
         for (final (i, player) in match.players.skip(1).indexed)
           Padding(
-            padding: EdgeInsets.only(left: i == 0 ? 0 : (wide ? 48 : 20)),
+            padding: EdgeInsets.only(left: i == 0 ? 0 : (wide ? 48 : 10)),
             child: OpponentSeat(
               player: player,
               active: match.current == player && loser == null,
               cardWidth: cw * (wide ? .78 : .66),
+              compact: !wide,
             ),
           ),
       ],
@@ -536,10 +537,10 @@ class _TableScreenState extends State<TableScreen> {
             padding: EdgeInsets.fromLTRB(18 * s, 12 * s, 18 * s, 12 * s),
             child: Column(
               children: [
-                Expanded(flex: 25, child: fit(seats)),
+                Expanded(flex: 32, child: fit(seats)),
                 SizedBox(height: 6 * s),
                 Expanded(
-                  flex: 33,
+                  flex: 29,
                   child: Row(
                     children: [
                       Expanded(
@@ -590,7 +591,7 @@ class _TableScreenState extends State<TableScreen> {
             padding: EdgeInsets.fromLTRB(10, 12 * s, 10, 10),
             child: Column(
               children: [
-                Expanded(flex: 22, child: fit(seats)),
+                Expanded(flex: 27, child: fit(seats)),
                 SizedBox(height: 8 * s),
                 status,
                 Expanded(flex: 30, child: fit(piles)),

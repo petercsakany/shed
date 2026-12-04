@@ -509,106 +509,98 @@ class TableStack extends StatelessWidget {
   }
 }
 
-/// An AI opponent: avatar, name, hand size and table cards.
+/// An AI opponent in its own panel: avatar, name and hand-size badge on top,
+/// table cards below. The panel outline turns mint on their turn.
 class OpponentSeat extends StatelessWidget {
   const OpponentSeat({
     super.key,
     required this.player,
     required this.active,
     required this.cardWidth,
+    this.compact = false,
   });
 
   final Player player;
   final bool active;
   final double cardWidth;
 
+  /// Narrow screens: no avatar and tighter spacing, so the header is no
+  /// wider than the cards and the panel isn't shrunk to fit.
+  final bool compact;
+
   @override
-  Widget build(BuildContext context) {
-    final count = player.hand.length;
-    // Name and hand size sit on a dark pill so they read clearly on the felt.
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        AnimatedContainer(
-          duration: const Duration(milliseconds: 250),
-          padding: const EdgeInsets.fromLTRB(4, 4, 12, 4),
-          decoration: BoxDecoration(
-            color: const Color(0xe60e1719),
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(
-              color: active
-                  ? mint.withValues(alpha: .7)
-                  : Colors.white.withValues(alpha: .12),
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
+  Widget build(BuildContext context) => AnimatedContainer(
+    duration: const Duration(milliseconds: 250),
+    padding: EdgeInsets.all(compact ? 10 : 14),
+    decoration: BoxDecoration(
+      color: const Color(0xf00f1a1c),
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(
+        color: active
+            ? mint.withValues(alpha: .75)
+            : Colors.white.withValues(alpha: .14),
+        width: active ? 1.6 : 1,
+      ),
+      boxShadow: active
+          ? [BoxShadow(color: mint.withValues(alpha: .22), blurRadius: 18)]
+          : null,
+    ),
+    // IntrinsicWidth lets the header and the card row share one width, so
+    // the badge sits flush right above the last card.
+    child: IntrinsicWidth(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
             children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 250),
-                width: 30,
-                height: 30,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: const Color(0xff273338),
-                  border: Border.all(
-                    color: active ? mint : const Color(0xffa99b7d),
-                    width: active ? 1.6 : 1,
-                  ),
-                  boxShadow: active
-                      ? [
-                          BoxShadow(
-                            color: mint.withValues(alpha: .4),
-                            blurRadius: 12,
-                          ),
-                        ]
-                      : null,
-                ),
-                child: const Icon(
-                  Icons.smart_toy_outlined,
-                  size: 17,
-                  color: Color(0xffd4dcd8),
-                ),
-              ),
-              const SizedBox(width: 9),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    player.name,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      height: 1.15,
-                      color: active ? mint : Colors.white,
+              if (!compact) ...[
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 250),
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: const Color(0xff273338),
+                    border: Border.all(
+                      color: active ? mint : const Color(0xffb39f74),
+                      width: 1.6,
                     ),
                   ),
-                  const SizedBox(height: 3),
-                  if (player.out)
-                    Text(
-                      'Finished',
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                        color: HandCount.colorFor(0),
-                      ),
-                    )
-                  else
-                    HandCount(count: count),
-                ],
+                  child: const Icon(
+                    Icons.smart_toy_outlined,
+                    size: 23,
+                    color: Color(0xffd4dcd8),
+                  ),
+                ),
+                const SizedBox(width: 12),
+              ],
+              Text(
+                player.name,
+                style: TextStyle(
+                  color: active ? mint : const Color(0xfff4f1e6),
+                  fontSize: compact ? 18 : 22,
+                  fontWeight: FontWeight.w800,
+                  height: 1.1,
+                ),
               ),
+              SizedBox(width: compact ? 8 : 18),
+              const Spacer(),
+              HandCount(count: player.hand.length),
             ],
           ),
-        ),
-        SizedBox(height: cardWidth * .2),
-        TableStack(
-          open: player.open,
-          blind: player.blind,
-          cardWidth: cardWidth,
-        ),
-      ],
-    );
-  }
+          SizedBox(height: cardWidth * .3),
+          Center(
+            child: TableStack(
+              open: player.open,
+              blind: player.blind,
+              cardWidth: cardWidth,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 /// The human player's hand, fanned like held cards.
@@ -870,7 +862,7 @@ class PlayerBadge extends StatelessWidget {
   );
 }
 
-/// Hand size shown as a small card pictogram plus a number. The colour warns
+/// Hand size as a badge: two outlined cards and a big number. The colour warns
 /// how close the player is to going out, and it pops when the count changes.
 class HandCount extends StatefulWidget {
   const HandCount({super.key, required this.count});
@@ -919,68 +911,76 @@ class _HandCountState extends State<HandCount>
       excludeSemantics: true,
       child: AnimatedBuilder(
         animation: pop,
-        // A quick swell and settle: 1 → 1.25 → 1.
+        // A quick swell and settle: 1 → 1.2 → 1.
         builder: (context, child) => Transform.scale(
-          scale: 1 + .25 * math.sin(math.pi * pop.value),
-          alignment: Alignment.centerLeft,
+          scale: 1 + .2 * math.sin(math.pi * pop.value),
           child: child,
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(
-              width: 13,
-              height: 17,
-              child: Stack(
-                children: [
-                  // Card back peeking out below, as on the table.
-                  Positioned(
-                    top: 2,
-                    child: Container(
-                      width: 12,
-                      height: 15,
-                      decoration: BoxDecoration(
-                        color: const Color(0xff0c1719),
-                        borderRadius: BorderRadius.circular(2),
-                        border: Border.all(
-                          color: const Color(0xff9b9e8f),
-                          width: .8,
-                        ),
-                      ),
-                    ),
-                  ),
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 250),
-                    width: 12,
-                    height: 15,
-                    decoration: BoxDecoration(
-                      color: widget.count == 0
-                          ? const Color(0xff2a3436)
-                          : color,
-                      borderRadius: BorderRadius.circular(2),
-                      border: Border.all(
-                        color: Colors.black.withValues(alpha: .35),
-                        width: .8,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 250),
+          padding: const EdgeInsets.fromLTRB(10, 6, 12, 6),
+          decoration: BoxDecoration(
+            color: Color.alphaBlend(
+              color.withValues(alpha: .12),
+              const Color(0xff1c2422),
             ),
-            const SizedBox(width: 6),
-            AnimatedDefaultTextStyle(
-              duration: const Duration(milliseconds: 250),
-              style: TextStyle(
-                color: color,
-                fontSize: 14,
-                fontWeight: FontWeight.w800,
-                height: 1.1,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: color.withValues(alpha: .7), width: 1.5),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CustomPaint(size: const Size(22, 24), painter: _CardsIcon(color)),
+              const SizedBox(width: 8),
+              AnimatedDefaultTextStyle(
+                duration: const Duration(milliseconds: 250),
+                style: TextStyle(
+                  color: color,
+                  fontSize: 24,
+                  fontWeight: FontWeight.w800,
+                  height: 1.1,
+                ),
+                child: Text('${widget.count}'),
               ),
-              child: Text('${widget.count}'),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
+}
+
+/// Two outlined cards, the back one tilted, like a small hand of cards.
+class _CardsIcon extends CustomPainter {
+  const _CardsIcon(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final stroke = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.7
+      ..strokeJoin = StrokeJoin.round;
+    final card = Size(size.width * .62, size.height * .82);
+    RRect shape(Offset at) =>
+        RRect.fromRectAndRadius(at & card, const Radius.circular(3));
+
+    // Back card, tilted left and peeking out behind.
+    canvas.save();
+    canvas.translate(size.width * .3, size.height * .95);
+    canvas.rotate(-.24);
+    canvas.drawRRect(shape(Offset(-card.width * .5, -card.height)), stroke);
+    canvas.restore();
+
+    // Front card, upright; filled with the badge colour first so it hides
+    // the back card's outline where they overlap.
+    final front = shape(Offset(size.width - card.width - 1, 1));
+    canvas.drawRRect(front, Paint()..color = const Color(0xff1c2422));
+    canvas.drawRRect(front, Paint()..color = color.withValues(alpha: .12));
+    canvas.drawRRect(front, stroke);
+  }
+
+  @override
+  bool shouldRepaint(_CardsIcon old) => old.color != color;
 }

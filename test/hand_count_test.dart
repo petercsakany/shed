@@ -37,7 +37,7 @@ void main() {
     await tester.pumpWidget(host(2));
     await tester.pump(const Duration(milliseconds: 190));
     expect(find.text('2'), findsOneWidget);
-    expect(scaleOf(tester), greaterThan(1.2));
+    expect(scaleOf(tester), greaterThan(1.15));
 
     await tester.pumpAndSettle();
     expect(scaleOf(tester), closeTo(1, .001));
